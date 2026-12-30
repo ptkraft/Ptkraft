@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PT Craft</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta name="claude:search" content="A point table poster maker for Free Fire tournament hosts. Enter teams, positions and kills, pick a cyan or green theme and save the poster.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@400;600;700&family=Manrope:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06111a;--panel:#0c1e2b;--line:#1d3d50;--ink:#eef8fc;--dim:#8fb0c0;--acc:#14d3f5;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px Manrope,sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 32px}
+h1{font:400 56px/1 Anton,sans-serif;margin:0}
+p{color:var(--dim);margin:8px 0 20px}
+h2{font:400 22px Anton,sans-serif;margin:26px 0 10px;border-left:5px solid var(--acc);padding-left:10px}
+input,textarea,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;width:100%;min-width:0}
+label{display:block;margin-bottom:10px;color:var(--dim)}
+.row{display:grid;grid-template-columns:1fr 54px 54px 54px 34px;gap:6px;margin-bottom:6px}
+.row input,.row button{padding:9px 6px}
+.two{display:flex;gap:8px}
+button{cursor:pointer;font-weight:800}
+.go{background:var(--acc);color:#031018;border:0;padding:14px;margin-top:12px}
+[aria-pressed=true]{border:2px solid var(--acc)}
+canvas{width:100%;display:block;border:1px solid var(--line)}
+ section{display:none}section.on{display:block}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+a{color:var(--acc)}nav a{padding:6px 9px;border:1px solid var(--line);text-decoration:none;font-size:13px}nav a.on{border-color:var(--acc)}
+a.go{display:block;text-align:center;text-decoration:none;color:#031018;border-radius:4px;font-weight:800}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.grid button{aspect-ratio:4/5;padding:4px}button:disabled{opacity:.45}
+.box{border:1px dashed var(--acc);padding:24px;text-align:center;margin:12px 0;background:var(--panel)}
+:focus-visible{outline:2px solid var(--acc)}
+
+html{background:var(--bg)}
+body{background:radial-gradient(circle at 90% 8%,color-mix(in srgb,var(--acc) 38%,transparent),transparent 38%),radial-gradient(circle at 0 45%,#1557a066,transparent 40%),radial-gradient(circle at 80% 90%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 40%),var(--bg);background-attachment:fixed;min-height:100%}
+main{padding-bottom:120px}
+button,a.go,nav a,input,.box{background:linear-gradient(145deg,#ffffff24,#ffffff08 45%,#ffffff12);border:1px solid #ffffff30;-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);box-shadow:inset 0 1px 1px #ffffff55,inset 0 -8px 16px #ffffff08,0 8px 22px #0006}
+input{border-radius:14px}
+button,a.go,nav a{border-radius:999px;transition:transform .18s cubic-bezier(.3,1.8,.5,1)}
+button:active,a.go:active,nav a:active{transform:scale(.94)}
+.go,a.go{background:linear-gradient(160deg,#ffffff80,color-mix(in srgb,var(--acc) 75%,transparent) 28%,color-mix(in srgb,var(--acc) 40%,transparent));color:#fff;text-shadow:0 1px 4px #0009;padding:16px;font-size:16px;margin-top:14px}
+a.go{border-radius:999px;color:#fff}
+[aria-pressed=true],nav a.on{border:1px solid var(--acc);box-shadow:inset 0 0 18px color-mix(in srgb,var(--acc) 55%,transparent),0 0 16px color-mix(in srgb,var(--acc) 40%,transparent)}
+nav{position:fixed;z-index:5;left:10px;right:10px;bottom:calc(66px + env(safe-area-inset-bottom,0px));max-width:540px;margin:auto;flex-wrap:nowrap;overflow-x:auto;padding:8px;border-radius:999px;background:#0b1d2a99;border:1px solid #ffffff2a;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
+nav a{flex:none;color:var(--ink);padding:10px 14px}
+.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:4px 2px 18px}
+.grid button{flex:0 0 62%;scroll-snap-align:center;border-radius:28px;font-size:22px}
+.box{border-radius:22px}
+canvas{border-radius:22px;border-color:#ffffff30}
+select{font:inherit;color:var(--ink);background:#0c1e2b;border:1px solid #ffffff30;border-radius:14px;padding:10px;width:100%;margin-bottom:8px}
+
+body{background:transparent}
+body::before{content:"";position:fixed;z-index:-1;inset:-30% -30%;background:radial-gradient(circle at 70% 25%,color-mix(in srgb,var(--acc) 40%,transparent),transparent 30%),radial-gradient(circle at 25% 50%,#1b62b8aa,transparent 32%),radial-gradient(circle at 70% 75%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 32%),var(--bg);animation:flow 12s ease-in-out infinite alternate}
+@keyframes flow{0%{transform:translate(-9%,-7%) rotate(-8deg)}50%{transform:translate(7%,3%) rotate(6deg) scale(1.1)}100%{transform:translate(-3%,9%) rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+main{padding-bottom:220px}
+#hint{position:fixed;z-index:5;left:0;right:0;bottom:calc(130px + env(safe-area-inset-bottom,0px));text-align:center;font-size:12px;color:var(--ink);text-shadow:0 1px 4px #000;pointer-events:none}
+
+body,input,button,select{font-family:Sora,sans-serif}
+body{font-size:14px;letter-spacing:.01em}
+h1{letter-spacing:.04em;background:linear-gradient(100deg,#fff 30%,var(--acc) 50%,#fff 70%) 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 4s linear infinite,pop .8s cubic-bezier(.2,1.6,.4,1)}
+h2{letter-spacing:.05em}
+.sw{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.sw button{width:34px;height:34px;padding:0;border:2px solid #ffffff55;background:radial-gradient(circle at 32% 25%,#fffc,var(--c) 38%,var(--c))}
+.sw button[aria-pressed=true]{border:3px solid #fff;box-shadow:0 0 16px var(--c);transform:scale(1.18)}
+section.on>*{animation:rise .5s cubic-bezier(.2,1,.3,1) backwards}
+section.on>:nth-child(2){animation-delay:.06s}section.on>:nth-child(3){animation-delay:.12s}section.on>:nth-child(4){animation-delay:.18s}section.on>:nth-child(n+5){animation-delay:.24s}
+button,a.go,nav a{position:relative;overflow:hidden}
+.rip{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;background:#fff8;pointer-events:none;animation:rip .55s ease-out forwards}
+#snd{position:fixed;z-index:6;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:auto;padding:7px 12px;font-size:12px}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.97)}}
+@keyframes pop{from{opacity:0;transform:scale(.7)}}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes rip{to{transform:scale(12);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* PT Craft V2 — cleaner template-first workspace */
+.poster-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 12px}
+.poster-intro p{margin:0;font-size:12px}
+.preview-shell{padding:9px;border:1px solid #ffffff35;border-radius:22px;background:#06131fd9;box-shadow:0 18px 44px #0008,inset 0 1px #ffffff35}
+.preview-shell canvas{border:0;border-radius:15px;aspect-ratio:4/5;object-fit:contain}
+.template-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:22px 0 10px}
+.template-head h2{margin:0}
+.template-arrows{display:flex;gap:7px}
+.template-arrows button{width:42px;height:42px;padding:0;font-size:20px}
+.grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding:5px 2px 16px;scrollbar-width:thin}
+.grid button{position:relative;flex:0 0 44%;min-width:132px;aspect-ratio:4/3;scroll-snap-align:center;border-radius:18px;padding:10px;text-align:left;font-size:15px;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
+.grid button small{font-size:11px;color:var(--dim);font-weight:600}
+.template-art{height:66%;border-radius:10px;padding:7px;display:flex;flex-direction:column;gap:5px;background:linear-gradient(145deg,#153247,#07131e);border:1px solid #ffffff30;overflow:hidden}
+.template-art i{display:block;height:7px;border-radius:4px;background:#ffffff24}
+.template-art i:first-child{height:13px;background:var(--acc)}
+.template-art i:nth-child(2){width:72%}.template-art i:nth-child(3){width:90%}.template-art i:nth-child(4){width:58%}
+.grid button[aria-pressed=true]{border:2px solid var(--acc);box-shadow:0 0 18px color-mix(in srgb,var(--acc) 30%,transparent)}
+.grid button:disabled{opacity:.7;filter:saturate(.55)}
+.lock-tag{align-self:flex-start;padding:4px 7px;border-radius:8px;background:#ffffff18;font-size:10px;letter-spacing:.04em}
+.template-controls{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:12px;margin-top:-5px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.field-grid label{margin:0;font-size:12px}
+.field-grid input{margin-top:5px}
+@media(min-width:480px){.grid button{flex-basis:31%}}
+</style></head><body><main>
+<h1>PT CRAFT</h1>
+<button id="snd" aria-pressed="false">Sound on</button><nav id="nav"></nav><div id="hint">← Swipe the menu to see Poster, Premium and Owner →</div>
+<section id="login"><h2>Point table from one screenshot</h2><p>Sign in and make your tournament poster.</p><form id="auth"><label>Email<input id="em" type="email" autocomplete="email" required></label><label>Password (at least 8 characters)<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label><button class="go" type="submit" value="in">Sign in</button><button class="go" type="submit" value="new">Create account</button></form><button class="go" id="googleLogin" type="button">Continue with Google</button><button id="signOut" type="button" style="display:none">Sign out</button><p id="am" role="status" aria-live="polite"></p><p id="accountState">Connect your account to continue.</p></section>
+<section id="profile">
+
+<h2>Organisation</h2>
+<label>Organisation name<input id="org" value="Your Esports"></label>
+<label>Tournament name<input id="tour" value="Friday Scrims"></label>
+<label>Logo<input id="logo" type="file" accept="image/*"></label>
+<label>Host name<input></label><label>WhatsApp number<input id="wa" type="tel"></label><label>Instagram<input id="ig"></label>
+<a class="go" href="#points">Start 3-day free trial</a></section>
+<section id="result"><h2>Result screenshot</h2><label>Choose screenshot<input type="file" accept="image/*" multiple></label><p>AI reading is not connected yet. Edit the sample result below.</p>
+<h2>Check and add bonus</h2>
+<div class="row" style="color:var(--dim)"><span>Team</span><span>Place</span><span>Kills</span><span>Bonus</span><span></span></div>
+<div id="rows"></div>
+<button id="add">Add team</button>
+
+<div class="box"><p>Give bonus points to any team?</p><select id="bt" aria-label="Choose team"></select><input id="bv" type="number" placeholder="Bonus points" aria-label="Bonus points"><button class="go" id="bb">Add bonus</button><p id="bm" role="status"></p></div>
+<a class="go" href="#poster">Confirm result</a></section>
+<section id="points"><h2>Point system</h2>
+<label>Place points, starting from 1st<input id="pp" value="12,9,8,7,6,5,4,3,2,1,0,0"></label>
+<label>Points per kill<input id="kp" type="number" value="1"></label>
+
+<a class="go" href="#result">Save points</a></section>
+<section id="poster"><div class="poster-intro"><div><h2 style="margin:0">Poster studio</h2><p>Preview your tournament poster live</p></div><span class="lock-tag">12 TEAMS</span></div>
+<div class="preview-shell"><canvas id="cv" width="1080" height="1350" aria-label="Point table poster preview"></canvas></div>
+<div class="template-head"><h2>Choose a template</h2><div class="template-arrows"><button id="prevDesign" type="button" aria-label="Previous templates">‹</button><button id="nextDesign" type="button" aria-label="Next templates">›</button></div></div>
+<div class="grid" id="templateRail">
+<button data-d="slant" aria-pressed="true"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Slant</b><small>Free template</small></button>
+<button data-d="boxed" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Boxed</b><small>Free template</small></button>
+<button data-d="podium" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Podium</b><small>Free template</small></button>
+<button type="button" disabled><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Elite Grid</b><small>Premium template</small><span class="lock-tag">LOCKED</span></button>
+<button type="button" disabled><span class="template-art"><i></i><i></i><i></i><i></i></span><b>MVP Spotlight</b><small>Premium template</small><span class="lock-tag">LOCKED</span></button>
+<button type="button" disabled><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Pro League</b><small>Premium template</small><span class="lock-tag">LOCKED</span></button>
+</div><div class="template-controls"><span>Swipe to explore templates</span><span>3 free · 3 premium</span></div>
+<label style="margin-top:14px">Side art for Boxed template (your own PNG, optional)<input id="art" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<h2>MVP details <small style="font:600 11px Sora;color:var(--dim)">(optional)</small></h2>
+<div class="field-grid"><label>Player name<input id="mvpName" placeholder="Enter MVP player"></label><label>Team name<input id="mvpTeam" placeholder="Enter team"></label></div>
+<label style="margin-top:9px">MVP kills<input id="mvpKills" type="number" min="0" placeholder="Enter kills"></label>
+<h2>Colour</h2>
+<div class="sw"><button data-c="#14d3f5" style="--c:#14d3f5" aria-label="Cyan" title="Cyan" aria-pressed="true"></button><button data-c="#3df27a" style="--c:#3df27a" aria-label="Green" title="Green" aria-pressed="false"></button><button data-c="#ffc21a" style="--c:#ffc21a" aria-label="Yellow" title="Yellow" aria-pressed="false"></button><button data-c="#ff8a2a" style="--c:#ff8a2a" aria-label="Orange" title="Orange" aria-pressed="false"></button><button data-c="#ff5964" style="--c:#ff5964" aria-label="Red" title="Red" aria-pressed="false"></button><button data-c="#ff5fb7" style="--c:#ff5fb7" aria-label="Pink" title="Pink" aria-pressed="false"></button><button data-c="#b18cff" style="--c:#b18cff" aria-label="Purple" title="Purple" aria-pressed="false"></button><button data-c="#5aa2ff" style="--c:#5aa2ff" aria-label="Blue" title="Blue" aria-pressed="false"></button><button data-c="#c6f432" style="--c:#c6f432" aria-label="Lime" title="Lime" aria-pressed="false"></button><button data-c="#eaf4ff" style="--c:#eaf4ff" aria-label="White" title="White" aria-pressed="false"></button></div>
+<button class="go" id="save">Save poster</button>
+<p id="msg" role="status"></p></section>
+<section id="plans"><h2>Premium</h2><p>Everything is free for 3 days. After that, 3 designs stay free and the rest are locked.</p>
+<div class="two"><button data-p="19" aria-pressed="true">₹19<br><small>7 days</small></button><button data-p="50" aria-pressed="false">₹50<br><small>30 days</small></button></div>
+<div class="box">FamPay QR goes here<br><b id="amt">Pay ₹19</b></div>
+<p>Read carefully: pay the exact amount by UPI, then enter the 12-digit UTR. Your plan opens only when the UTR and amount both match.</p>
+<label>UTR number<input inputmode="numeric" maxlength="12"></label><button class="go" id="utr">Check payment</button><p id="um" role="status"></p><button>Talk to owner</button></section>
+<section id="admin"><h2>Owner panel</h2><p>Sample data. The real panel will open only for the owner.</p>
+<div class="box">Users: 3<br>Trial: 2, Premium: 1</div><div class="box">Sample Esports<br>₹19, UTR not matched<div class="two"><button>Allow 7 days</button><button>Reject</button></div></div><label>Add template<input type="file"></label></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
+let acc='#14d3f5',logo=null,currentUser=null;
+let teams=[['Team Alpha',1,8,0],['Dragon X',2,5,0],['Team Zero',3,6,0],['Night Wolves',4,2,0],['Team 5',5,4,0],['Team 6',6,3,0],['Team 7',7,3,0],['Team 8',8,2,0],['Team 9',9,1,0],['Team 10',10,1,0],['Team 11',11,0,0],['Team 12',12,0,0]];
+
+function drawRows(){
+  $('rows').textContent='';
+  teams.forEach((t,i)=>{
+    const r=document.createElement('div');r.className='row';
+    ['Team name','Place','Kills','Bonus'].forEach((n,k)=>{
+      const e=document.createElement('input');e.value=t[k];e.type=k?'number':'text';e.setAttribute('aria-label',n);
+      e.oninput=()=>{t[k]=k?Number(e.value):e.value;poster()};r.append(e);
+    });
+    const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove team');
+    x.onclick=()=>{teams.splice(i,1);drawRows();poster()};r.append(x);$('rows').append(r);
+  });
+}
+function text(s,x,y,size,col,align='center',max,font='Anton'){
+  g.font=(font==='Anton'?'400 ':'800 ')+size+'px '+font+', sans-serif';
+  g.fillStyle=col;g.textAlign=align;g.fillText(s,x,y,max);
+}
+function slab(x,y,w,h,col){
+  g.fillStyle=col;g.beginPath();g.moveTo(x+18,y);g.lineTo(x+w,y);g.lineTo(x+w-18,y+h);g.lineTo(x,y+h);g.fill();
+}
+function box(x,y,w,h,col,r=8){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+let design='slant',art=null;
+function fit(im,x,y,w,h){const k=Math.min(w/im.width,h/im.height);g.drawImage(im,x+(w-im.width*k)/2,y+h-im.height*k,im.width*k,im.height*k)}
+function poster(){
+  const pp=$('pp').value.split(',').map(Number),kp=Number($('kp').value)||0;
+  const list=teams.map(([n,p,k,b])=>{const place=pp[p-1]||0,kill=k*kp;return{n,boo:p===1?1:0,place,kill,b,total:place+kill+b}})
+    .sort((a,b)=>b.total-a.total||b.boo-a.boo||b.kill-a.kill);
+  const org=$('org').value.toUpperCase(),tour=$('tour').value.toUpperCase(),dark='#06111a';
+  g.fillStyle=dark;g.fillRect(0,0,1080,1350);
+  let gl=g.createRadialGradient(900,60,0,900,60,950);gl.addColorStop(0,acc+'99');gl.addColorStop(1,acc+'00');g.fillStyle=gl;g.fillRect(0,0,1080,1350);
+  gl=g.createRadialGradient(0,1350,0,0,1350,800);gl.addColorStop(0,acc+'66');gl.addColorStop(1,acc+'00');g.fillStyle=gl;g.fillRect(0,0,1080,1350);
+  g.lineWidth=design==='slant'?2:26;g.strokeStyle=design==='slant'?'#ffffff12':acc+'18';
+  for(let x=-1350;x<1080;x+=design==='slant'?70:240){g.beginPath();g.moveTo(x,1350);g.lineTo(x+1350,0);g.stroke()}
+  const mark=(x,y,s)=>{if(logo){const k=Math.min(s/logo.width,s/logo.height);g.drawImage(logo,x,y,logo.width*k,logo.height*k)}};
+  const heads=(cols,y,col)=>cols.forEach(([x,n,a])=>text(n,x,y,22,col,a||'center',120,'Manrope'));
+  const vals=t=>[t.boo,t.place,t.kill,t.b,t.total];
+  if(design==='slant'){
+    mark(60,50,130);text(org,1020,95,34,acc,'right',700);text('POINT TABLE',540,270,150,'#fff');
+    slab(240,305,600,66,acc);text(tour,540,352,38,dark,'center',550);
+    const X=[610,718,815,895,988];
+    heads([[110,'#'],[190,'TEAM','left'],...['BOOYAH','PLACE','KILL','BONUS','TOTAL'].map((n,i)=>[X[i],n])],440,acc);
+    list.forEach((t,i)=>{const y=465+i*66,c=i?'#fff':dark;slab(50,y,980,58,i?'#0f2737':acc);
+      text(i+1,110,y+42,32,c);text(t.n.toUpperCase(),190,y+42,32,c,'left',360);vals(t).forEach((v,j)=>text(v,X[j],y+42,32,c))});
+  }else if(design==='boxed'){
+    mark(70,60,190);box(290,70,6,180,acc,3);text('OVERALL',330,150,110,'#fff','left',700);text('STANDING',330,258,110,acc,'left',700);
+    text(tour,330,305,32,'#fff','left',700);
+    const left=art?300:40,w=1040-left,name=left+100,X=[0,1,2,3,4].map(i=>1000-(4-i)*78);
+    if(art)fit(art,0,330,330,940);
+    box(left,345,w,56,'#fff',12);
+    heads([[left+48,'RANK'],[name+20,'TEAM NAME','left']],382,dark);
+    ['WIN','P.P','K.P','BON','T.P'].forEach((n,i)=>text(n,X[i],382,22,dark,'center',70,'Manrope'));
+    list.forEach((t,i)=>{const y=415+i*68;box(left,y,86,60,acc);text(i+1,left+43,y+43,34,dark);
+      box(name-6,y,X[0]-40-name,60,i?'#fff':acc);text(t.n.toUpperCase(),name+16,y+42,30,dark,'left',X[0]-80-name);
+      vals(t).forEach((v,j)=>{box(X[j]-36,y,72,60,j===4?acc:'#ffffffee');text(v,X[j],y+42,30,dark)})});
+  }else{
+    mark(50,45,120);text(org,540,100,62,'#fff','center',700);slab(330,125,420,52,acc);text('OVERALL STANDING',540,162,30,dark,'center',380);
+    const card=(t,r,x,y,w,h)=>{if(!t)return;box(x,y,w,h,r===1?acc:'#ffffff1c',22);const c=r===1?dark:'#fff';
+      text('#'+r+'  '+t.n.toUpperCase(),x+w/2,y+58,r===1?50:34,c,'center',w-40);
+      [['BOOYAH',t.boo],['PLACE',t.place],['KILLS',t.kill],['TOTAL',t.total]].forEach(([n,v],i)=>{const cx=x+w*(i+.5)/4;text(n,cx,y+h-70,18,c,'center',w/4,'Manrope');text(v,cx,y+h-22,42,c)})};
+    card(list[0],1,120,200,840,185);card(list[1],2,40,405,490,175);card(list[2],3,550,405,490,175);
+    const X=[650,750,840,915,995];
+    heads([[100,'RANK'],[180,'TEAM','left'],...['BOOYAH','PLACE','KILLS','BONUS','TOTAL'].map((n,i)=>[X[i],n])],625,acc);
+    list.slice(3).forEach((t,i)=>{const y=642+i*50;box(40,y,1000,44,'#fffffff0');box(40,y,10,44,acc,4);
+      text(i+4,100,y+31,25,dark);text(t.n.toUpperCase(),180,y+31,24,dark,'left',410);vals(t).forEach((v,j)=>text(v,X[j],y+31,24,dark))});
+    const mn=$('mvpName').value.trim(),mt=$('mvpTeam').value.trim(),mk=$('mvpKills').value.trim();
+    box(40,1110,1000,155,'#102838',20);box(40,1110,15,155,acc,6);
+    text('MATCH MVP',85,1155,30,acc,'left',260);text(mn||'PLAYER NAME',85,1205,42,'#fff','left',560);
+    text(mt||'TEAM NAME',85,1240,23,'#a9c3d2','left',560,'Manrope');
+    box(760,1135,235,105,acc,16);text('KILLS',877,1175,20,dark,'center',180,'Manrope');text(mk||'—',877,1225,48,dark);
+  }
+  const social=[$('ig').value&&'INSTAGRAM  '+$('ig').value,$('wa').value&&'WHATSAPP  '+$('wa').value].filter(Boolean).join('     ');
+  text(social,540,1315,26,'#fff','center',980,'Manrope');
+  const full=teams.length>=12;$('add').disabled=full;$('add').textContent=full?'12 teams added':'Add team';
+}
+$('add').onclick=()=>{teams.push(['New team',teams.length+1,0,0]);drawRows();poster()};
+['org','tour','pp','kp','ig','wa','mvpName','mvpTeam','mvpKills'].forEach(i=>$(i).oninput=poster);
+$('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{logo=im;poster()};im.src=URL.createObjectURL(f)};
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
+  acc=b.dataset.c;document.documentElement.style.setProperty('--acc',acc);
+  document.querySelectorAll('[data-c]').forEach(o=>o.setAttribute('aria-pressed',o===b));poster();
+});
+$('save').onclick=async()=>{
+  try{
+    const d=window.claude&&await window.claude.use('downloads');
+    if(!d){const a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='pt-craft-table.png';a.click();$('msg').textContent='Downloading poster.';return}
+    const data=await new Promise(r=>cv.toBlob(r,'image/png'));
+    await d.save({filename:'pt-craft-table.png',data});
+    $('msg').textContent='Poster saved.';
+  }catch(e){$('msg').textContent='Could not save. Tap Save poster again.'}
+};
+const S={login:'Login',profile:'Profile',points:'Points',result:'Result',poster:'Poster',plans:'Premium',admin:'Owner'};
+for(const k in S){const a=document.createElement('a');a.href='#'+k;a.textContent=S[k];$('nav').append(a)}
+function fill(){$('bt').textContent='';teams.forEach((t,i)=>$('bt').add(new Option(t[0],i)))}
+$('bb').onclick=()=>{const t=teams[$('bt').value],v=Number($('bv').value);if(!t||!v){$('bm').textContent='Choose a team and enter points.';return}t[3]+=v;drawRows();poster();$('bm').textContent=t[0]+' got '+v+' bonus points.';$('bv').value=''};
+$('bt').onfocus=fill;addEventListener('hashchange',fill);fill();
+function show(){const h=location.hash.slice(1);let k=S[h]?h:'login';if(k!=='login'&&!currentUser)k='login';document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+k));scrollTo(0,0)}
+addEventListener('hashchange',show);show();
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(o=>o.setAttribute('aria-pressed',o===b));$('amt').textContent='Pay ₹'+b.dataset.p});
+$('utr').onclick=()=>{$('um').textContent='Design preview: payment check is not connected yet.'};
+// Supabase Auth — publishable key is safe for browser use; protect data with RLS.
+const SUPABASE_URL='https://sfjgkssyuztpyiclhgtg.supabase.co';
+const SUPABASE_ANON_KEY='sb_publishable_9locJufAynwn5mqku2NSSg_sH1r9jt2';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+function setAuthUI(user){
+  const changed=!!currentUser!==!!user;
+  currentUser=user;
+  $('accountState').textContent=user?'Signed in as '+user.email:'Not signed in';
+  $('signOut').style.display=user?'block':'none';
+  $('googleLogin').style.display=user?'none':'block';
+  if(user && ['','#login'].includes(location.hash)) location.hash='profile';
+  if(!user && !['#login',''].includes(location.hash)) location.hash='login';
+  if(changed) show();
+}
+supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error) $('am').textContent=error.message;
+  setAuthUI(data.session?.user||null);
+});
+supabaseClient.auth.onAuthStateChange((_event,session)=>setAuthUI(session?.user||null));
+$('auth').onsubmit=async e=>{
+  e.preventDefault();
+  const mode=e.submitter?.value||'in',email=$('em').value.trim(),password=$('pw').value;
+  $('am').textContent=mode==='new'?'Creating your account…':'Signing in…';
+  $('auth').querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+    const result=mode==='new'
+      ? await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}})
+      : await supabaseClient.auth.signInWithPassword({email,password});
+    if(result.error) throw result.error;
+    if(mode==='new' && !result.data.session){
+      $('am').textContent='Account created. Check your email and confirm your address, then sign in.';
+      $('pw').value='';
+    }else{
+      $('am').textContent='Login successful.';
+      $('pw').value='';
+      location.hash='profile';
+    }
+  }catch(err){$('am').textContent=err.message||'Authentication failed.'}
+  finally{$('auth').querySelectorAll('button').forEach(b=>b.disabled=false)}
+};
+$('googleLogin').onclick=async()=>{
+  $('am').textContent='Connecting to Google…';
+  const {error}=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+  if(error) $('am').textContent=error.message;
+};
+$('signOut').onclick=async()=>{
+  const {error}=await supabaseClient.auth.signOut();
+  $('am').textContent=error?error.message:'Signed out.';
+  if(!error) location.hash='login';
+};
+let ac,mute=false;
+function beep(f,to){if(mute)return;try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+.09);v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.13)}catch(e){}}
+$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'Sound off':'Sound on'};
+document.addEventListener('click',e=>{const b=e.target.closest('button,a.go,nav a');if(!b)return;const big=b.matches('.go');beep(big?440:720,big?990:520);
+const r=b.getBoundingClientRect(),d=document.createElement('span');d.className='rip';d.style.left=(e.clientX?e.clientX-r.left:r.width/2)+'px';d.style.top=(e.clientY?e.clientY-r.top:r.height/2)+'px';if(!b.closest('.sw'))b.append(d);setTimeout(()=>d.remove(),600)},true);
+$('art').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{art=im;poster()};im.src=URL.createObjectURL(f)};
+const templateRail=$('templateRail');
+$('prevDesign').onclick=()=>templateRail.scrollBy({left:-220,behavior:'smooth'});
+$('nextDesign').onclick=()=>templateRail.scrollBy({left:220,behavior:'smooth'});
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{design=b.dataset.d;document.querySelectorAll('[data-d]').forEach(o=>o.setAttribute('aria-pressed',o===b));poster()});
+drawRows();poster();document.fonts.load('40px Anton').then(poster);document.fonts.ready.then(poster);
+</script></body></html>
