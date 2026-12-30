@@ -97,6 +97,18 @@ button,a.go,nav a{position:relative;overflow:hidden}
 .field-grid label{margin:0;font-size:12px}
 .field-grid input{margin-top:5px}
 @media(min-width:480px){.grid button{flex-basis:31%}}
+#templateRail{display:flex!important;gap:10px;overflow-x:auto;scroll-behavior:smooth;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+#templateRail::-webkit-scrollbar{display:none}
+#templateRail>button{flex:0 0 42%;scroll-snap-align:start;transition:transform .2s,border-color .2s}
+#templateRail>button[aria-pressed=true]{transform:translateY(-3px)}
+/* performance */
+*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body{background-attachment:scroll}
+body::before{animation:none;inset:0}
+h1{animation:none}
+section.on>*{animation:none}
+button,a.go,nav a,input,.box{background-color:var(--panel)}
+nav{background:#0c1e2bf2}
 </style></head><body><main>
 <h1>PT CRAFT</h1>
 <button id="snd" aria-pressed="false">Sound on</button><nav id="nav"></nav><div id="hint">← Swipe the menu to see Poster, Premium and Owner →</div>
@@ -107,7 +119,7 @@ button,a.go,nav a{position:relative;overflow:hidden}
 <label>Organisation name<input id="org" value="Your Esports"></label>
 <label>Tournament name<input id="tour" value="Friday Scrims"></label>
 <label>Logo<input id="logo" type="file" accept="image/*"></label>
-<label>Host name<input></label><label>WhatsApp number<input id="wa" type="tel"></label><label>Instagram<input id="ig"></label>
+<label>Host name<input id="host"></label><label>WhatsApp number<input id="wa" type="tel"></label><label>Instagram<input id="ig"></label>
 <a class="go" href="#points">Start 3-day free trial</a></section>
 <section id="result"><h2>Result screenshot</h2><label>Choose screenshot<input type="file" accept="image/*" multiple></label><p>AI reading is not connected yet. Edit the sample result below.</p>
 <h2>Check and add bonus</h2>
@@ -129,10 +141,10 @@ button,a.go,nav a{position:relative;overflow:hidden}
 <button data-d="slant" aria-pressed="true"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Slant</b><small>Free template</small></button>
 <button data-d="boxed" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Boxed</b><small>Free template</small></button>
 <button data-d="podium" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Podium</b><small>Free template</small></button>
-<button type="button" disabled><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Elite Grid</b><small>Premium template</small><span class="lock-tag">LOCKED</span></button>
-<button type="button" disabled><span class="template-art"><i></i><i></i><i></i><i></i></span><b>MVP Spotlight</b><small>Premium template</small><span class="lock-tag">LOCKED</span></button>
-<button type="button" disabled><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Pro League</b><small>Premium template</small><span class="lock-tag">LOCKED</span></button>
-</div><div class="template-controls"><span>Swipe to explore templates</span><span>3 free · 3 premium</span></div>
+<button type="button" data-d="grid" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Elite Grid</b><small>Premium template</small></button>
+<button type="button" data-d="spot" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>MVP Spotlight</b><small>Premium template</small></button>
+<button type="button" data-d="league" aria-pressed="false"><span class="template-art"><i></i><i></i><i></i><i></i></span><b>Pro League</b><small>Premium template</small></button>
+</div><div class="template-controls"><span>Swipe to explore templates</span><span>6 templates · 10 colours</span></div>
 <label style="margin-top:14px">Side art for Boxed template (your own PNG, optional)<input id="art" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <h2>MVP details <small style="font:600 11px Sora;color:var(--dim)">(optional)</small></h2>
 <div class="field-grid"><label>Player name<input id="mvpName" placeholder="Enter MVP player"></label><label>Team name<input id="mvpTeam" placeholder="Enter team"></label></div>
@@ -145,14 +157,15 @@ button,a.go,nav a{position:relative;overflow:hidden}
 <div class="two"><button data-p="19" aria-pressed="true">₹19<br><small>7 days</small></button><button data-p="50" aria-pressed="false">₹50<br><small>30 days</small></button></div>
 <div class="box">FamPay QR goes here<br><b id="amt">Pay ₹19</b></div>
 <p>Read carefully: pay the exact amount by UPI, then enter the 12-digit UTR. Your plan opens only when the UTR and amount both match.</p>
-<label>UTR number<input inputmode="numeric" maxlength="12"></label><button class="go" id="utr">Check payment</button><p id="um" role="status"></p><button>Talk to owner</button></section>
+<a class="go" id="upi" style="display:none">Open UPI app</a><label>UTR number<input id="utrNo" inputmode="numeric" maxlength="12"></label><button class="go" id="utr">Check payment</button><p id="um" role="status"></p><button>Talk to owner</button></section>
 <section id="admin"><h2>Owner panel</h2><p>Sample data. The real panel will open only for the owner.</p>
 <div class="box">Users: 3<br>Trial: 2, Premium: 1</div><div class="box">Sample Esports<br>₹19, UTR not matched<div class="two"><button>Allow 7 days</button><button>Reject</button></div></div><label>Add template<input type="file"></label></section>
 </main>
+<dialog id="gate" aria-labelledby="gt" style="background:var(--panel);color:var(--ink);border:2px solid var(--acc);border-radius:12px;max-width:320px;text-align:center"><h2 id="gt" style="border:0;margin:0">Sign in first</h2><p>Sign in to use PT Craft.</p><button class="go" id="goIn">Sign in</button><button id="gateX" style="margin-top:8px">Close</button></dialog>
 <script>
 const $=id=>document.getElementById(id),cv=$('cv'),g=cv.getContext('2d');
 let acc='#14d3f5',logo=null,currentUser=null;
-let teams=[['Team Alpha',1,8,0],['Dragon X',2,5,0],['Team Zero',3,6,0],['Night Wolves',4,2,0],['Team 5',5,4,0],['Team 6',6,3,0],['Team 7',7,3,0],['Team 8',8,2,0],['Team 9',9,1,0],['Team 10',10,1,0],['Team 11',11,0,0],['Team 12',12,0,0]];
+let teams=Array.from({length:12},()=>['Team Name',0,0,0]);
 
 function drawRows(){
   $('rows').textContent='';
@@ -160,7 +173,7 @@ function drawRows(){
     const r=document.createElement('div');r.className='row';
     ['Team name','Place','Kills','Bonus'].forEach((n,k)=>{
       const e=document.createElement('input');e.value=t[k];e.type=k?'number':'text';e.setAttribute('aria-label',n);
-      e.oninput=()=>{t[k]=k?Number(e.value):e.value;poster()};r.append(e);
+      e.oninput=()=>{t[k]=k?Number(e.value):e.value;later()};r.append(e);
     });
     const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove team');
     x.onclick=()=>{teams.splice(i,1);drawRows();poster()};r.append(x);$('rows').append(r);
@@ -176,7 +189,10 @@ function slab(x,y,w,h,col){
 function box(x,y,w,h,col,r=8){g.fillStyle=col;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
 let design='slant',art=null;
 function fit(im,x,y,w,h){const k=Math.min(w/im.width,h/im.height);g.drawImage(im,x+(w-im.width*k)/2,y+h-im.height*k,im.width*k,im.height*k)}
+function trialOver(){return !!currentUser&&Date.now()-new Date(currentUser.created_at)>3*864e5}
 function poster(){
+  document.querySelectorAll('[data-d=grid],[data-d=spot],[data-d=league]').forEach(b=>b.disabled=trialOver());
+  if(trialOver()&&['grid','spot','league'].includes(design)){design='slant';document.querySelectorAll('[data-d]').forEach(o=>o.setAttribute('aria-pressed',o.dataset.d==='slant'))}
   const pp=$('pp').value.split(',').map(Number),kp=Number($('kp').value)||0;
   const list=teams.map(([n,p,k,b])=>{const place=pp[p-1]||0,kill=k*kp;return{n,boo:p===1?1:0,place,kill,b,total:place+kill+b}})
     .sort((a,b)=>b.total-a.total||b.boo-a.boo||b.kill-a.kill);
@@ -207,6 +223,24 @@ function poster(){
     list.forEach((t,i)=>{const y=415+i*68;box(left,y,86,60,acc);text(i+1,left+43,y+43,34,dark);
       box(name-6,y,X[0]-40-name,60,i?'#fff':acc);text(t.n.toUpperCase(),name+16,y+42,30,dark,'left',X[0]-80-name);
       vals(t).forEach((v,j)=>{box(X[j]-36,y,72,60,j===4?acc:'#ffffffee');text(v,X[j],y+42,30,dark)})});
+  }else if(design==='grid'){
+    mark(50,50,130);text(org,540,110,60,'#fff','center',660);text('OVERALL STANDING',540,185,56,acc);text(tour,540,240,30,'#fff','center',800);
+    list.forEach((t,i)=>{const x=40+(i>5?510:0),y=285+(i%6)*165;box(x,y,490,148,'#ffffff18',18);box(x,y,88,148,acc,18);
+      text(i+1,x+44,y+92,48,dark);text(t.n.toUpperCase(),x+108,y+55,34,'#fff','left',360);
+      [['WIN',t.boo],['PLACE',t.place],['KILL',t.kill],['BON',t.b],['TOTAL',t.total]].forEach(([n,v],j)=>{const cx=x+132+j*78;text(n,cx,y+90,16,acc,'center',70,'Manrope');text(v,cx,y+128,32,'#fff')})});
+  }else if(design==='spot'){
+    box(40,40,1000,290,acc,24);mark(70,70,150);text(org,540,105,44,dark,'center',600);text('MATCH MVP',540,165,28,dark,'center',600,'Manrope');
+    text($('mvpName').value.trim()||'PLAYER NAME',540,245,76,dark,'center',900);text(($('mvpTeam').value.trim()||'TEAM NAME')+'  |  KILLS '+($('mvpKills').value||0),540,300,28,dark,'center',900,'Manrope');
+    text(tour,540,385,40,'#fff','center',900);
+    const X=[640,735,825,905,985];heads([[95,'#'],[165,'TEAM','left'],...['WIN','PLACE','KILL','BONUS','TOTAL'].map((n,i)=>[X[i],n])],430,acc);
+    list.forEach((t,i)=>{const y=448+i*68;box(40,y,1000,60,i%2?'#ffffff10':'#ffffff22');box(40,y,8,60,acc,3);
+      text(i+1,95,y+43,30,acc);text(t.n.toUpperCase(),165,y+43,30,'#fff','left',420);vals(t).forEach((v,j)=>text(v,X[j],y+43,30,'#fff'))});
+  }else if(design==='league'){
+    g.fillStyle='#f2f5f8';g.fillRect(0,0,1080,1350);g.fillStyle=acc;g.fillRect(0,0,1080,26);
+    mark(880,60,150);text(org,60,110,40,dark,'left',780);text('POINT TABLE',60,240,120,dark,'left',780);text(tour,60,300,32,dark,'left',780);
+    box(40,340,1000,60,dark);const X=[620,720,815,900,985];heads([[100,'RANK'],[180,'TEAM','left'],...['WIN','PLACE','KILL','BONUS','TOTAL'].map((n,i)=>[X[i],n])],380,'#fff');
+    list.forEach((t,i)=>{const y=412+i*70;box(40,y,1000,62,'#fff');box(40,y,120,62,acc);box(945,y,95,62,acc);
+      text(i+1,100,y+43,32,dark);text(t.n.toUpperCase(),180,y+43,30,dark,'left',390);vals(t).forEach((v,j)=>text(v,X[j],y+43,30,dark))});
   }else{
     mark(50,45,120);text(org,540,100,62,'#fff','center',700);slab(330,125,420,52,acc);text('OVERALL STANDING',540,162,30,dark,'center',380);
     const card=(t,r,x,y,w,h)=>{if(!t)return;box(x,y,w,h,r===1?acc:'#ffffff1c',22);const c=r===1?dark:'#fff';
@@ -224,11 +258,13 @@ function poster(){
     box(760,1135,235,105,acc,16);text('KILLS',877,1175,20,dark,'center',180,'Manrope');text(mk||'—',877,1225,48,dark);
   }
   const social=[$('ig').value&&'INSTAGRAM  '+$('ig').value,$('wa').value&&'WHATSAPP  '+$('wa').value].filter(Boolean).join('     ');
-  text(social,540,1315,26,'#fff','center',980,'Manrope');
+  text(social,540,1315,26,design==='league'?'#06111a':'#fff','center',980,'Manrope');
+  if(trialOver()){g.save();g.globalAlpha=.28;g.translate(540,700);g.rotate(-.5);text('PT CRAFT',0,0,200,'#888');g.restore()}
   const full=teams.length>=12;$('add').disabled=full;$('add').textContent=full?'12 teams added':'Add team';
 }
-$('add').onclick=()=>{teams.push(['New team',teams.length+1,0,0]);drawRows();poster()};
-['org','tour','pp','kp','ig','wa','mvpName','mvpTeam','mvpKills'].forEach(i=>$(i).oninput=poster);
+$('add').onclick=()=>{teams.push(['Team Name',0,0,0]);drawRows();poster()};
+let pt;const later=()=>{clearTimeout(pt);pt=setTimeout(poster,200)};
+['org','tour','pp','kp','ig','wa','mvpName','mvpTeam','mvpKills'].forEach(i=>$(i).oninput=later);
 $('logo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{logo=im;poster()};im.src=URL.createObjectURL(f)};
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{
   acc=b.dataset.c;document.documentElement.style.setProperty('--acc',acc);
@@ -248,10 +284,10 @@ for(const k in S){const a=document.createElement('a');a.href='#'+k;a.textContent
 function fill(){$('bt').textContent='';teams.forEach((t,i)=>$('bt').add(new Option(t[0],i)))}
 $('bb').onclick=()=>{const t=teams[$('bt').value],v=Number($('bv').value);if(!t||!v){$('bm').textContent='Choose a team and enter points.';return}t[3]+=v;drawRows();poster();$('bm').textContent=t[0]+' got '+v+' bonus points.';$('bv').value=''};
 $('bt').onfocus=fill;addEventListener('hashchange',fill);fill();
-function show(){const h=location.hash.slice(1);let k=S[h]?h:'login';if(k!=='login'&&!currentUser)k='login';document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+k));scrollTo(0,0)}
+function show(){const h=location.hash.slice(1);let k=S[h]?h:'login';document.querySelectorAll('section').forEach(e=>e.classList.toggle('on',e.id===k));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+k));scrollTo(0,0)}
 addEventListener('hashchange',show);show();
 document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-p]').forEach(o=>o.setAttribute('aria-pressed',o===b));$('amt').textContent='Pay ₹'+b.dataset.p});
-$('utr').onclick=()=>{$('um').textContent='Design preview: payment check is not connected yet.'};
+$('utr').onclick=()=>{$('um').textContent=/^\d{12}$/.test($('utrNo').value)?'UTR format is correct. Payment checking is not connected yet.':'Enter the 12-digit UTR number.'};
 // Supabase Auth — publishable key is safe for browser use; protect data with RLS.
 const SUPABASE_URL='https://sfjgkssyuztpyiclhgtg.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_9locJufAynwn5mqku2NSSg_sH1r9jt2';
@@ -263,8 +299,8 @@ function setAuthUI(user){
   $('signOut').style.display=user?'block':'none';
   $('googleLogin').style.display=user?'none':'block';
   if(user && ['','#login'].includes(location.hash)) location.hash='profile';
-  if(!user && !['#login',''].includes(location.hash)) location.hash='login';
   if(changed) show();
+  poster();
 }
 supabaseClient.auth.getSession().then(({data,error})=>{
   if(error) $('am').textContent=error.message;
@@ -312,5 +348,17 @@ const templateRail=$('templateRail');
 $('prevDesign').onclick=()=>templateRail.scrollBy({left:-220,behavior:'smooth'});
 $('nextDesign').onclick=()=>templateRail.scrollBy({left:220,behavior:'smooth'});
 document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{design=b.dataset.d;document.querySelectorAll('[data-d]').forEach(o=>o.setAttribute('aria-pressed',o===b));poster()});
+// Put your UPI ID here to enable the pay button
+const UPI_ID='';
+function setUpi(){if(!UPI_ID)return;const p=document.querySelector('[data-p][aria-pressed=true]').dataset.p;$('upi').style.display='block';$('upi').href='upi://pay?pa='+encodeURIComponent(UPI_ID)+'&pn=PT%20Craft&cu=INR&am='+p}
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',setUpi));setUpi();
+// Sign-in popup for logged-out visitors
+function ask(e){if(currentUser||!e.target.closest('section:not(#login)')||!e.target.closest('input,select,textarea,button,label,a.go'))return;e.preventDefault();e.stopPropagation();document.activeElement.blur();if(!$('gate').open)$('gate').showModal()}
+document.addEventListener('click',ask,true);document.addEventListener('focusin',ask,true);
+$('goIn').onclick=()=>{$('gate').close();location.hash='login'};$('gateX').onclick=()=>$('gate').close();
+// Organisation profile saved on this device
+const F=['org','tour','host','wa','ig','pp','kp'];
+try{const d=JSON.parse(localStorage.getItem('ptc-profile')||'{}');F.forEach(i=>{if(d[i]!=null)$(i).value=d[i]})}catch(e){}
+document.addEventListener('input',()=>{try{localStorage.setItem('ptc-profile',JSON.stringify(Object.fromEntries(F.map(i=>[i,$(i).value]))))}catch(e){}});
 drawRows();poster();document.fonts.load('40px Anton').then(poster);document.fonts.ready.then(poster);
 </script></body></html>
